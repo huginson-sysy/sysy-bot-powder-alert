@@ -107,7 +107,8 @@ class Handler(BaseHTTPRequestHandler):
                 "jetzt": jetzt(), "stand": lade(DATA / "stand.json", None), "schalter": schalter(),
                 "zustand": lade(DATA / "state.json", {}).get("alarme", {}), "gebiete_alle": gebiete_alle(), "lauf": l,
                 "saison": {"start": regeln.get("saison_start"), "ende": regeln.get("saison_ende")},
-                "lauf_uhrzeit": regeln.get("lauf_uhrzeit")})
+                "lauf_uhrzeit": regeln.get("lauf_uhrzeit"),
+                "app_stand": int((APP / "index.html").stat().st_mtime)})   # Seite lädt sich neu, wenn sich index.html ändert
         if pfad == "/api/lauf":
             with lauf_lock:
                 return self.antwort(200, dict(lauf))

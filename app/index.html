@@ -166,6 +166,7 @@ Liest /api/stand (data/stand.json + Schalter + Alarmzustand), schreibt nur über
 <div id="banner"></div>
 <div class="alarme" id="alarme"></div>
 <div class="raster">
+  <div>
   <section class="flaeche">
     <h2>Powder-Radar <span class="muted" style="font:400 12.5px var(--ui)" id="radarUnter"></span>
       <span class="reiter" id="reiter">
@@ -174,9 +175,10 @@ Liest /api/stand (data/stand.json + Schalter + Alarmzustand), schreibt nur über
     <div class="tabelle" id="matrix"></div>
     <div class="legende" id="legende"></div>
   </section>
+  <section class="flaeche" id="bahnen" style="margin-top:16px"></section>
+  </div>
   <section class="flaeche detail" id="detail"></section>
 </div>
-<section class="flaeche" id="bahnen" style="margin-top:16px"></section>
 <details class="einst" id="einst">
   <summary>Einstellungen &amp; Regeln</summary>
   <div class="flaeche" style="margin-top:10px">
@@ -199,7 +201,7 @@ Liest /api/stand (data/stand.json + Schalter + Alarmzustand), schreibt nur über
 const $ = (s, el = document) => el.querySelector(s);
 const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const FAM_LAEUFE = { ICON: 40, ECMWF: 51 };
-let D = null, sel = { gebiet: null, ziel: null }, laufTimer = null, laufStart = null;
+let appStand = null, D = null, sel = { gebiet: null, ziel: null }, laufTimer = null, laufStart = null;
 let metrik = 'tief';
 try { metrik = localStorage.getItem('powder_metrik') || 'tief'; } catch (_) {}
 
@@ -259,6 +261,8 @@ async function laden() {
   try {
     const r = await fetch('/api/stand', { cache: 'no-store' });
     D = await r.json();
+    if (D.app_stand && appStand && D.app_stand !== appStand) { location.reload(); return; }
+    appStand = appStand || D.app_stand;
   } catch (e) { zeigeBanner('bad', 'Server nicht erreichbar (127.0.0.1:8014). launchd: com.sysy.powder-app'); return; }
   render();
 }
