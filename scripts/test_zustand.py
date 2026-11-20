@@ -33,21 +33,22 @@ p.dt.date = type("D", (dt.date,), {"today": staticmethod(lambda: heute)})
 D1, D2, D3 = "2026-10-04", "2026-10-05", "2026-10-06"
 # die Gebiete-Daten des echten Stands auf feste Testtage legen — sonst testet das Skript nach ein paar Tagen ins Leere
 stand["tage"] = dict(zip([D1, D2, D3, "2026-10-07"], [stand["tage"][k] for k in sorted(stand["tage"])]))
-def matrix(werte, ohne=()):
+def matrix(werte, ohne=(), zu=()):
     m = copy.deepcopy(stand["tage"])
     for z, ana in m.items():
         for a in ana:
             a["p_tief"] = werte.get(z, {}).get(a["id"], 0.0)
             if a["id"] in ohne: a["laeufe"] = {"ICON": 40}
+            a["betrieb"] = {"status": "zu" if a["id"] in zu else "offen"}
         ana.sort(key=p.rang)
     return m
 def stand_setzen(werte):
     sd = copy.deepcopy(stand); sd["tage"] = matrix(werte); sd["lauf"] = dt.datetime.now().isoformat(timespec="minutes")
     sd["status"]["daten_ok_tage"] = {z: True for z in sd["tage"]}; _orig(p.STAND, sd)
-def lauf(name, werte, schalter=None, ohne=()):
+def lauf(name, werte, schalter=None, ohne=(), zu=()):
     _orig(p.SCHALTER, dict(p.SCHALTER_VORGABE, **(schalter or {})))
     state = p.lade(p.STATE, {}); state.setdefault("alarme", {}); n0 = len(gesendet)
-    m = matrix(werte, ohne)
+    m = matrix(werte, ohne, zu)
     dok = {z: sum(1 for x in ana if p.vollstaendig(x, R)) / len(ana) >= R["min_gebiete_anteil_fuer_alarm"] for z, ana in m.items()}
     with contextlib.redirect_stdout(io.StringIO()):
         p.unterwegs_klaeren(state, R)
@@ -100,3 +101,8 @@ lauf("D3 Update scheitert (88→55)", {D1: {"tannheim": 0.55}})
 BRIDGE["modus"], DB["hat"] = "ok", True
 stand_setzen({D1: {"tannheim": 0.86}})
 aktion("D4 Erneut senden, aber wieder 86 % → verworfen", nachsenden=D1)
+# Bergbahn zu (20.11.2026): bestes Gebiet geschlossen → Alarm geht ans nächste offene
+lauf("E Lermoos 95 % aber zu, Tannheim 80 % offen", {D2: {"lermoos": 0.95, "tannheim": 0.80}}, zu=("lermoos",))
+_e = p.lade(p.STATE, {}).get("alarme", {}).get(D2, {})
+print(f"{'   → alarmiert':46} {_e.get('id')} (Soll tannheim)")
+

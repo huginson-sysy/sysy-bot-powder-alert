@@ -292,6 +292,14 @@ const METRIK = {
   sonne: { name: 'Sonnen-Chance (Wolken ≤ 30 %)', wert: (a) => a.faktoren.sonne, text: (a) => pz(a.faktoren.sonne),
            unter: (a) => a.wetter.wolken == null ? '–' : `${Math.round(a.wetter.wolken)} % Wolken` },
 };
+/* Bergbahn-Betrieb am Zieltag (config/skigebiete.json → betrieb, DANY 20.11.2026) */
+const kurzDatum = (s) => s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.` : '';
+function betriebText(b) {
+  if (!b) return 'Bergbahn: keine Angabe';
+  if (b.status === 'offen') return `Bergbahn offen${b.bis ? ` (Saison bis ${kurzDatum(b.bis)})` : ''}`;
+  if (b.status === 'zu') return b.von && D.stand && D.stand.heute < b.von ? `Bergbahn zu — öffnet ${kurzDatum(b.von)}` : `Bergbahn zu — Saison vorbei (${kurzDatum(b.bis)})`;
+  return 'Bergbahn: Öffnung nicht bestätigt';
+}
 function badges(a) {   // erklären, warum ein Schneetag kein Powder-Tag wird — ohne Schnee nur Rauschen
   const out = [];
   if ((a.trichter.tief || 0) < .1) return out;
@@ -397,18 +405,23 @@ function renderMatrix() {
   const zeilen = reihenfolge().map((id) => {
     const erst = ts.map((z) => gebiet(z, id)).find(Boolean);
     return h('tr', {}, h('td', { class: 'gebiet' }, h('div', { class: 'n' }, erst.name),
-      h('div', { class: 'm' }, `${erst.fahrzeit_min}′ · ${erst.berg} m · ${({ bayern: 'BY', tirol: 'T', vorarlberg: 'V' })[erst.lwd] || ''}${erst.gletscher ? ' · Gletscher' : ''}`)),
+      h('div', { class: 'm' }, `${erst.fahrzeit_min}′ · ${erst.berg} m · ${({ bayern: 'BY', tirol: 'T', vorarlberg: 'V' })[erst.lwd] || ''}${erst.gletscher ? ' · Gletscher' : ''}`),
+      erst.betrieb && erst.betrieb.status !== 'offen' ? h('div', { class: 'm', style: 'color:var(--warn)' },
+        erst.betrieb.status === 'zu' && erst.betrieb.von && D.stand.heute < erst.betrieb.von ? `öffnet ${kurzDatum(erst.betrieb.von)}` :
+        erst.betrieb.status === 'zu' ? 'Saison vorbei' : 'Öffnung offen') : null),
       ts.map((z) => {
         const a = gebiet(z, id);
         if (!a) return h('td', {}, h('div', { class: 'zelle leer' }, '–'));
         const f = farbe(M.wert(a)), bd = (metrik === 'tief' || metrik === 'top') ? badges(a) : [];
         const istSel = sel.gebiet === id && sel.ziel === z;
-        const btn = h('button', { class: `zelle${istSel ? ' sel' : ''}`, style: `background:${f};color:${tinte(f)}`,
+        const zu = a.betrieb && a.betrieb.status === 'zu';
+        const btn = h('button', { class: `zelle${istSel ? ' sel' : ''}`, style: `background:${f};color:${tinte(f)}${zu ? ';opacity:.38' : ''}`,
+          title: zu ? betriebText(a.betrieb) : null,
           'aria-label': `${a.name} ${tagText(z)}: ${M.name} ${M.text(a)}`,
           onclick: () => { sel = { gebiet: id, ziel: z }; renderMatrix(); renderDetail(); },
           onmouseenter: (ev) => tipp(ev, a, z), onmousemove: tippBewegen, onmouseleave: tippWeg },
           h('span', { class: 'w' }, M.text(a)), h('span', { class: 'u' }, M.unter(a)),
-          bd.length ? h('span', { class: 'b' }, bd.map((b) => b[0]).join('')) : null);
+          zu ? h('span', { class: 'b' }, 'zu') : bd.length ? h('span', { class: 'b' }, bd.map((b) => b[0]).join('')) : null);
         return h('td', {}, btn);
       }));
   });
@@ -418,7 +431,7 @@ function renderMatrix() {
   const lg = $('#legende'); lg.replaceChildren();
   const skala = h('div', { class: 'skala' }, [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1].map((v) => h('span', { style: `background:${farbe(v)}` })));
   lg.append(metrik === 'neu' ? '0 cm' : '0 %', skala, metrik === 'neu' ? '≥ 40 cm' : '100 %');
-  if (metrik === 'tief') lg.append(h('span', { class: 'muted' }, `· Alarm ab ${pz(D.stand.regeln.alarm_ab_wahrscheinlichkeit)} · 💨 Sturm · 🌧 Regen · F Föhn · 🌡 Erwärmung (je ≥ 30 % der Läufe)`));
+  if (metrik === 'tief') lg.append(h('span', { class: 'muted' }, `· Alarm ab ${pz(D.stand.regeln.alarm_ab_wahrscheinlichkeit)} · 💨 Sturm · 🌧 Regen · F Föhn · 🌡 Erwärmung (je ≥ 30 % der Läufe) · blass mit „zu“ = Bergbahn an dem Tag geschlossen, kein Alarm`));
 }
 function tipp(ev, a, z) {
   const t = $('#tip'); t.replaceChildren(
@@ -426,7 +439,7 @@ function tipp(ev, a, z) {
     `${a.name} · ${tagText(z)}`, h('br'),
     `Neuschnee ${cm(a.neu.p50)} (${Math.round(a.neu.p10)}–${Math.round(a.neu.p90)}) · Top-Tag ${pz(a.p_top)}`, h('br'),
     Object.entries(a.p_fam).map(([f, v]) => `${f} ${pz(v)}`).join(' · '),
-    badges(a).length ? [h('br'), badges(a).map((b) => b[1]).join(' · ')] : null);
+    badges(a).length ? [h('br'), badges(a).map((b) => b[1]).join(' · ')] : null, h('br'), betriebText(a.betrieb));
   t.style.display = 'block'; tippBewegen(ev);
 }
 function tippBewegen(ev) {
@@ -505,6 +518,10 @@ function renderDetail() {
   box.append(h('div', { class: 'unter' }, `≥ ${R.tiefschnee_ab_cm} cm in den 48 h bis ${R.skistart_uhr} Uhr · trocken geblieben · fahrbar. `,
     a.p_tief >= R.alarm_ab_wahrscheinlichkeit ? h('span', { class: 'ok' }, `✓ über der Alarmschwelle ${pz(R.alarm_ab_wahrscheinlichkeit)}`) :
       h('span', { class: 'muted' }, `Alarmschwelle ${pz(R.alarm_ab_wahrscheinlichkeit)}`)));
+  const bt = a.betrieb || {};
+  box.append(h('div', { class: 'unter', style: bt.status === 'offen' ? '' : 'color:var(--warn)' }, betriebText(bt),
+    bt.status === 'zu' ? ' — an diesem Tag kein Alarm' : '', bt.hinweis ? ` · ${bt.hinweis}` : '',
+    bt.quelle ? [' · ', h('a', { href: bt.quelle, target: '_blank', rel: 'noopener' }, `Quelle${bt.stand ? ` (Stand ${kurzDatum(bt.stand)})` : ''}`)] : ''));
   box.append(h('div', { class: 'abschnitt' }, h('h4', {}, 'Modellfamilien (je 50 %)'),
     Object.entries(a.p_fam).map(([f, v]) => balken(`${f} · ${a.laeufe[f]} Läufe`, v, '#8DD2EC'))));
   box.append(h('div', { class: 'abschnitt' }, h('h4', {}, 'Wie die Chance zustande kommt'),

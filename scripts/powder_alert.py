@@ -355,6 +355,22 @@ def richtung_gew(fam, wert, gewicht):
     return kreis_mittel(dirs, gew)
 
 
+def betrieb(g, ziel):
+    """Ist die Bergbahn am Zieltag offen? Aus config/skigebiete.json → betrieb {von, bis, quelle, stand, hinweis} (DANY 20.11.2026).
+    Ohne bekanntes Datum: „unbekannt" — zählt für den Alarm wie offen, der Text sagt dann, dass es nicht bestätigt ist."""
+    b = g.get("betrieb") or {}
+    von, bis, z = b.get("von"), b.get("bis"), ziel.isoformat()
+    if von and z < von:
+        st = "zu"
+    elif bis and z > bis:
+        st = "zu"
+    elif von:
+        st = "offen"
+    else:
+        st = "unbekannt"
+    return {"status": st, "von": von, "bis": bis, "quelle": b.get("quelle"), "stand": b.get("stand"), "hinweis": b.get("hinweis")}
+
+
 def analyse(g, bew_ens, bew_det, R):
     fam = familien(bew_ens, R)
     if not fam:
@@ -429,6 +445,11 @@ def alarm_text(ziel, heute, best, rest, R, art, stand_zeit, alt=None):
     gm, am = maps_links(R, best)
     z += [f"Anfahrt ab {R['start']['label']} ≈ {best['fahrzeit_min']} min", "Route Google Maps:", gm, "Route Apple Karten:", am]
     lwd = R.get("lawinenberichte", {}).get(best.get("lwd"))
+    bt = best.get("betrieb") or {}
+    if bt.get("status") == "unbekannt":
+        z.append("Betrieb an dem Tag nicht bestätigt — vorher Bergbahn-Seite prüfen" + (":" if bt.get("quelle") else "."))
+        if bt.get("quelle"):
+            z.append(bt["quelle"])
     if best.get("gletscher"):   # Tiefschnee auf dem Gletscher: abseits der Piste Spalten, früh in der Saison kaum überdeckt
         z.append("Gletscher: abseits der markierten Pisten Spaltengefahr.")
     if lwd:
@@ -515,6 +536,11 @@ def alarm_entscheiden(heute, matrix, R, alarme, daten_ok):
     out = []
     for ziel_s, ana in matrix.items():
         ziel = dt.date.fromisoformat(ziel_s)
+        if not ana:
+            continue
+        # geschlossene Bergbahnen fallen aus Alarm, Update und „Auch gut" heraus — das alarmierte Gebiet bleibt sichtbar
+        steht = (alarme.get(ziel_s) or {}) if (alarme.get(ziel_s) or {}).get("aktiv") else {}
+        ana = [a for a in ana if (a.get("betrieb") or {}).get("status") != "zu" or a["id"] == steht.get("id")]
         if not ana:
             continue
         top, alt, ok = ana[0], alarme.get(ziel_s) or {}, daten_ok.get(ziel_s, False)
@@ -860,6 +886,7 @@ def main():
                 bew_d[m] = bewerte(g, simuliere(r, zeit_d, ziel, sim) if sim else r, ix_d, R) if ix_d else None
             x = analyse(g, bew_e, bew_d, R)
             if x:
+                x["betrieb"] = betrieb(g, ziel)
                 matrix[ziel.isoformat()].append(x)
     for z in matrix:
         matrix[z].sort(key=rang)

@@ -1,5 +1,5 @@
 {
- "_hinweis": "Koordinaten = Talstation/Ort (Nominatim-geprüft 16.09.2026, data/geocheck.json). Höhen in m. Fahrzeit/km ab Faigeleweg 1, Füssen per OSRM (router.project-osrm.org, 16.09.2026, Sommerstraßen — Pässe/Winter nicht berücksichtigt). Gletscher ab 24.10.2026 (DANY: „nimm Sölden und die Gletscher in der Nähe mit rein“): Koordinaten Nominatim 24.10., Fahrzeit/km OSRM 24.10. (geprüft mit Zwangspunkt Fernpass — keine Route übers im Winter gesperrte Hahntennjoch; Fernpass-Stau an Winterwochenenden nicht eingerechnet). Hintertux (OSRM 170 min) bewusst nicht aufgenommen. Höhen tal/berg der Gletscher aus Liftdaten gerundet; berg = Bewertungshöhe der Prognose. powder = alte v0.1-Note, von v0.3 nicht genutzt, für neue Gebiete nicht vergeben.",
+ "_hinweis": "Koordinaten = Talstation/Ort (Nominatim-geprüft 16.09.2026, data/geocheck.json). Höhen in m. Fahrzeit/km ab Faigeleweg 1, Füssen per OSRM (router.project-osrm.org, 16.09.2026, Sommerstraßen — Pässe/Winter nicht berücksichtigt). Gletscher ab 24.10.2026 (DANY: „nimm Sölden und die Gletscher in der Nähe mit rein“): Koordinaten Nominatim 24.10., Fahrzeit/km OSRM 24.10. (geprüft mit Zwangspunkt Fernpass — keine Route übers im Winter gesperrte Hahntennjoch; Fernpass-Stau an Winterwochenenden nicht eingerechnet). Hintertux (OSRM 170 min) bewusst nicht aufgenommen. Höhen tal/berg der Gletscher aus Liftdaten gerundet; berg = Bewertungshöhe der Prognose. powder = alte v0.1-Note, von v0.3 nicht genutzt, für neue Gebiete nicht vergeben. betrieb = Saisonzeiten 2026/27 der Bergbahnen (von/bis, null = nicht veröffentlicht → „Öffnung nicht bestätigt“), Recherche Astra 20.11.2026 mit Quell-URL je Gebiet, Stichproben Arlberg/Oberstdorf/Pitztal/Zugspitze auf den Quellseiten geprüft. Jede Saison neu eintragen; schneebedingte Verschiebungen kennt das Skript nicht.",
  "gebiete": [
   {
    "id": "warth",
@@ -19,7 +19,14 @@
    "hang": "NO",
    "foehn": true,
    "km": 77,
-   "lwd": "vorarlberg"
+   "lwd": "vorarlberg",
+   "betrieb": {
+    "von": "2026-12-04",
+    "bis": "2027-04-11",
+    "quelle": "https://www.skiarlberg.at/de/tickets-saisonzeiten/saisonzeiten-winter",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor geplantem Saisonstart; eingeschränkter Fahrbetrieb möglich."
+   }
   },
   {
    "id": "damuels",
@@ -39,7 +46,14 @@
    "hang": "N",
    "foehn": true,
    "km": 110,
-   "lwd": "vorarlberg"
+   "lwd": "vorarlberg",
+   "betrieb": {
+    "von": "2026-12-04",
+    "bis": "2027-04-04",
+    "quelle": "https://www.damuels-mellau.at/de/betriebs-fahrzeiten.html",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor geplantem Saisonstart; Termine voraussichtlich."
+   }
   },
   {
    "id": "lech",
@@ -59,7 +73,14 @@
    "hang": "N",
    "foehn": true,
    "km": 84,
-   "lwd": "vorarlberg"
+   "lwd": "vorarlberg",
+   "betrieb": {
+    "von": "2026-12-02",
+    "bis": "2027-04-18",
+    "quelle": "https://www.skiarlberg.at/de/tickets-saisonzeiten/saisonzeiten-winter",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor geplantem Saisonstart; eingeschränkter Fahrbetrieb möglich."
+   }
   },
   {
    "id": "stanton",
@@ -79,7 +100,14 @@
    "hang": "N",
    "foehn": true,
    "km": 108,
-   "lwd": "tirol"
+   "lwd": "tirol",
+   "betrieb": {
+    "von": "2026-12-02",
+    "bis": "2027-04-18",
+    "quelle": "https://www.skiarlberg.at/de/tickets-saisonzeiten/saisonzeiten-winter",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor geplantem Saisonstart; eingeschränkter Fahrbetrieb möglich."
+   }
   },
   {
    "id": "diedamskopf",
@@ -99,7 +127,14 @@
    "hang": "N",
    "foehn": true,
    "km": 97,
-   "lwd": "vorarlberg"
+   "lwd": "vorarlberg",
+   "betrieb": {
+    "von": "2026-12-12",
+    "bis": "2027-04-04",
+    "quelle": "https://www.diedamskopf.at/de/betriebszeiten.html",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor geplantem Saisonstart; Änderungen vorbehalten."
+   }
   },
   {
    "id": "balderschwang",
@@ -119,7 +154,14 @@
    "hang": "N",
    "foehn": true,
    "km": 84,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": "2026-12-11",
+    "bis": null,
+    "quelle": "https://www.skigebiet-balderschwang.de/",
+    "stand": "2026-11-20",
+    "hinweis": "Auftakt 11.–13.12., täglich ab 17.12.; Saisonende beim Betreiber unbekannt."
+   }
   },
   {
    "id": "nebelhorn",
@@ -139,7 +181,14 @@
    "hang": "N",
    "foehn": true,
    "km": 73,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": "2026-12-12",
+    "bis": "2027-05-02",
+    "quelle": "https://www.ok-bergbahnen.com/oeffnungszeiten/",
+    "stand": "2026-11-20",
+    "hinweis": "Derzeit Revision; veröffentlichte Wintersaison."
+   }
   },
   {
    "id": "fellhorn",
@@ -159,7 +208,14 @@
    "hang": "N",
    "foehn": true,
    "km": 83,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": "2026-12-04",
+    "bis": "2027-04-04",
+    "quelle": "https://www.ok-bergbahnen.com/oeffnungszeiten/",
+    "stand": "2026-11-20",
+    "hinweis": "Derzeit Revision; gleiche Saisontermine für beide Bahnen."
+   }
   },
   {
    "id": "zugspitze",
@@ -180,7 +236,14 @@
    "foehn": true,
    "km": 41,
    "lwd": "bayern",
-   "gletscher": true
+   "gletscher": true,
+   "betrieb": {
+    "von": "2026-11-27",
+    "bis": "2027-05-02",
+    "quelle": "https://zugspitze.de/de/Service-Informationen/Oeffnungszeiten",
+    "stand": "2026-11-20",
+    "hinweis": "Seilbahn bis 26.11. in Revision; Skisaison noch nicht begonnen; derzeit Revision."
+   }
   },
   {
    "id": "lermoos",
@@ -200,7 +263,14 @@
    "hang": "N",
    "foehn": true,
    "km": 35,
-   "lwd": "tirol"
+   "lwd": "tirol",
+   "betrieb": {
+    "von": "2026-12-11",
+    "bis": "2027-04-04",
+    "quelle": "https://www.bergbahnen-langes.at/service/betriebszeiten/",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor geplantem Saisonstart; Änderungen vorbehalten."
+   }
   },
   {
    "id": "garmisch",
@@ -220,7 +290,14 @@
    "hang": "N",
    "foehn": true,
    "km": 56,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": null,
+    "bis": "2027-04-04",
+    "quelle": "https://zugspitze.de/de/Service-Informationen/Oeffnungszeiten",
+    "stand": "2026-11-20",
+    "hinweis": "Startdatum unbekannt: nur Mitte Dezember genannt. Hauptgebiet bis 29.03., Hausberg bis 04.04.; derzeit Revision."
+   }
   },
   {
    "id": "tannheim",
@@ -240,7 +317,14 @@
    "hang": "N",
    "foehn": true,
    "km": 26,
-   "lwd": "tirol"
+   "lwd": "tirol",
+   "betrieb": {
+    "von": "2026-12-11",
+    "bis": "2027-04-04",
+    "quelle": "https://www.tannheimertal.com/de/bergbahnen/winterbergbahnen",
+    "stand": "2026-11-20",
+    "hinweis": "Anlagen geschlossen; Änderungen vorbehalten."
+   }
   },
   {
    "id": "oberjoch",
@@ -260,7 +344,14 @@
    "hang": "N",
    "foehn": true,
    "km": 47,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": "2026-12-11",
+    "bis": null,
+    "quelle": "https://www.bergbahnen-hindelang-oberjoch.de/aktuelles/",
+    "stand": "2026-11-20",
+    "hinweis": "Derzeit Revision; Start je nach Schneelage. Saisonende beim Betreiber unbekannt."
+   }
   },
   {
    "id": "hahnenkamm",
@@ -280,7 +371,14 @@
    "hang": "N",
    "foehn": true,
    "km": 19,
-   "lwd": "tirol"
+   "lwd": "tirol",
+   "betrieb": {
+    "von": "2026-11-27",
+    "bis": null,
+    "quelle": "https://bergwelt-hahnenkamm.at/",
+    "stand": "2026-11-20",
+    "hinweis": "Noch vor voraussichtlichem Saisonstart; Saisonende beim Betreiber unbekannt."
+   }
   },
   {
    "id": "nesselwang",
@@ -300,7 +398,14 @@
    "hang": "N",
    "foehn": true,
    "km": 24,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": null,
+    "bis": null,
+    "quelle": "https://www.nesselwang.de/312.0.html",
+    "stand": "2026-11-20",
+    "hinweis": "Genaue Termine unbekannt: etwa Mitte Dezember bis Mitte März. Derzeit Revision."
+   }
   },
   {
    "id": "ofterschwang",
@@ -320,7 +425,14 @@
    "hang": "N",
    "foehn": true,
    "km": 67,
-   "lwd": "bayern"
+   "lwd": "bayern",
+   "betrieb": {
+    "von": null,
+    "bis": "2027-03-29",
+    "quelle": "https://www.go-ofterschwang.de/skigebiet.html",
+    "stand": "2026-11-20",
+    "hinweis": "Startdatum unbekannt: nur Anfang Dezember genannt; je nach Schneelage."
+   }
   },
   {
    "id": "soelden",
@@ -342,7 +454,14 @@
    "foehn": false,
    "km": 113,
    "lwd": "tirol",
-   "gletscher": true
+   "gletscher": true,
+   "betrieb": {
+    "von": "2026-10-09",
+    "bis": "2027-05-02",
+    "quelle": "https://www.soelden.com/en/live-information/ski-resort-news",
+    "stand": "2026-11-20",
+    "hinweis": "Gletscher seit 09.10., Hauptgebiet Giggijoch/Gaislachkogl seit 06.11.; Gletscherskigebiet geöffnet; Saisonrandtermine gelten für den Gletscher."
+   }
   },
   {
    "id": "pitztal",
@@ -364,7 +483,14 @@
    "foehn": false,
    "km": 104,
    "lwd": "tirol",
-   "gletscher": true
+   "gletscher": true,
+   "betrieb": {
+    "von": "2026-09-26",
+    "bis": "2027-05-02",
+    "quelle": "https://www.pitztaler-gletscher.at/service/betriebszeiten-winter",
+    "stand": "2026-11-20",
+    "hinweis": "Laut Betreiberstatus vom 16.11. alle Liftanlagen in Betrieb: https://www.pitztaler-gletscher.at/statusbericht"
+   }
   },
   {
    "id": "kaunertal",
@@ -386,7 +512,14 @@
    "foehn": false,
    "km": 127,
    "lwd": "tirol",
-   "gletscher": true
+   "gletscher": true,
+   "betrieb": {
+    "von": "2026-09-26",
+    "bis": "2027-05-17",
+    "quelle": "https://www.kaunertaler-gletscher.at/kaunertaler-gletscher/service-und-infos/betriebszeiten.html",
+    "stand": "2026-11-20",
+    "hinweis": "Ursprünglich geplanter Start; tatsächlich seit 17.10. Skibetrieb laut https://www.kaunertaler-gletscher.at/ ; Termine schneeabhängig."
+   }
   },
   {
    "id": "stubai",
@@ -408,7 +541,14 @@
    "foehn": false,
    "km": 145,
    "lwd": "tirol",
-   "gletscher": true
+   "gletscher": true,
+   "betrieb": {
+    "von": "2026-10-09",
+    "bis": "2027-05-17",
+    "quelle": "https://shop.stubaier-gletscher.com/",
+    "stand": "2026-11-20",
+    "hinweis": "Saisonende voraussichtlich; Teilbetrieb bestätigt: https://www.stubaier-gletscher.com/stubai-live/geoeffnete-anlagen/"
+   }
   }
  ],
  "_lage": "stau = Windrichtungen mit Niederschlagsverstärkung (Nordwest-/Nordstau am Alpennordrand; Arlberg/Bregenzerwald eher W–NW); hang = Hauptausrichtung der Abfahrten; foehn = Südföhn ruiniert den Pulver (alle Gebiete am Alpennordrand). Einschätzung HUGINSON 16.09.2026, nach Saison prüfen. lwd = zuständiger Lawinenwarndienst (Link in regeln.json → lawinenberichte); Fellhorn-Kanzelwand liegt halb in Vorarlberg, Allgäuer Seite → Bayern. Gletscher (Sölden, Pitztal, Kaunertal, Stubai) liegen am/nahe Alpenhauptkamm: Stau aus NW UND aus S/SW (Südstau greift über), Südströmung bringt dort eher Schnee als Föhn → foehn = false; hang = Gletscherexposition meist N. gletscher = true → Spaltenhinweis in Alarm und App. Einschätzung HUGINSON 24.10.2026, nach Saison prüfen."
