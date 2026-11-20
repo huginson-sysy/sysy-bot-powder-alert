@@ -129,6 +129,11 @@ Liest /api/stand (data/stand.json + Schalter + Alarmzustand), schreibt nur über
   svg text { font: 11px var(--ui); fill: var(--muted); }
 
   /* Einstellungen */
+  table.bahnen { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 13px; }
+  .bahnen th { font: 600 12px var(--ui); color: var(--ink2); text-align: left; padding: 4px 10px 6px 0; border-bottom: 1px solid var(--line); }
+  .bahnen td { padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .bahnen td.z { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bahnen .hw { color: var(--muted); font-size: 12px; }
   details.einst { margin-top: 16px; }
   details.einst > summary { cursor: pointer; font: 600 14px var(--disp); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
@@ -171,6 +176,7 @@ Liest /api/stand (data/stand.json + Schalter + Alarmzustand), schreibt nur über
   </section>
   <section class="flaeche detail" id="detail"></section>
 </div>
+<section class="flaeche" id="bahnen" style="margin-top:16px"></section>
 <details class="einst" id="einst">
   <summary>Einstellungen &amp; Regeln</summary>
   <div class="flaeche" style="margin-top:10px">
@@ -567,6 +573,36 @@ function renderDetail() {
 }
 
 /* ---------- Einstellungen ---------- */
+/* Übersicht Öffnungszeiten aller Gebiete (DANY 20.11.2026: „Öffnungszeiten in die Ansichtsseite") */
+function renderBahnen() {
+  const box = $('#bahnen'); box.textContent = '';
+  const heute = (D.jetzt || '').slice(0, 10), WTL = (s) => WT[new Date(s + 'T12:00').getDay()];
+  const zeile = (g) => {
+    const b = g.betrieb || {};
+    let st, kl, rang;
+    if (b.von && heute < b.von) { const t = Math.round((new Date(b.von) - new Date(heute)) / 864e5); st = `öffnet in ${t} Tag${t === 1 ? '' : 'en'}`; kl = 'warn'; rang = 1; }
+    else if (b.bis && heute > b.bis) { st = 'Saison vorbei'; kl = 'muted'; rang = 3; }
+    else if (b.von) { st = 'offen'; kl = 'ok'; rang = 0; }
+    else { st = 'nicht bestätigt'; kl = 'warn'; rang = 2; }
+    return { g, b, st, kl, rang };
+  };
+  const z = (D.gebiete_alle || []).map(zeile).sort((x, y) => x.rang - y.rang || (x.b.von || '9').localeCompare(y.b.von || '9') || x.g.name.localeCompare(y.g.name, 'de'));
+  const offen = z.filter((r) => r.rang === 0).length;
+  const stand = [...new Set(z.map((r) => r.b.stand).filter(Boolean))].sort().pop();
+  box.append(h('h2', null, 'Bergbahnen · Öffnungszeiten', h('span', { class: 'muted', style: 'font:400 12.5px var(--ui)' },
+    `${offen} von ${z.length} offen${stand ? ` · Stand ${kurzDatum(stand)}` : ''} · geschlossene Gebiete lösen keinen Alarm aus`)));
+  const datum = (s) => s ? `${WTL(s)} ${kurzDatum(s)}${s.slice(0, 4) !== heute.slice(0, 4) ? s.slice(2, 4) : ''}` : '—';
+  const tb = h('tbody', null, z.map((r) => h('tr', null,
+    h('td', null, h('b', null, r.g.name), r.g.gletscher ? h('span', { class: 'muted' }, ' · Gletscher') : null),
+    h('td', { class: `z ${r.kl}` }, r.st),
+    h('td', { class: 'z' }, datum(r.b.von)),
+    h('td', { class: 'z' }, datum(r.b.bis)),
+    h('td', { class: 'hw' }, (r.b.hinweis || '').replace(/\s*(laut\s*)?:?\s*https?:\/\/\S+/g, '').replace(/\s+;/g, ';').replace(/;\s*$/, '').trim()),
+    h('td', { class: 'z' }, r.b.quelle ? h('a', { href: r.b.quelle, target: '_blank', rel: 'noopener' }, 'Bergbahn ↗') : ''))));
+  box.append(h('div', { class: 'tabelle' }, h('table', { class: 'bahnen' },
+    h('thead', null, h('tr', null, ['Gebiet', 'heute', 'Saisonstart', 'Saisonende', 'Hinweis', 'Quelle'].map((t) => h('th', null, t)))), tb)));
+}
+
 function renderEinst() {
   const s = D.schalter;
   for (const r of document.querySelectorAll('input[name=sitzung]')) r.checked = r.value === (s.sitzung || 'knopf');
@@ -630,7 +666,7 @@ function laufBeobachten() {
 }
 
 /* ---------- Verdrahtung ---------- */
-function render() { renderKopf(); renderStatus(); renderAlarme(); renderMatrix(); renderDetail(); renderEinst(); }
+function render() { renderKopf(); renderStatus(); renderAlarme(); renderMatrix(); renderDetail(); renderBahnen(); renderEinst(); }
 $('#haupt').addEventListener('change', (e) => schalterSetzen({ aktiv: e.target.checked }));
 $('#versand').addEventListener('change', (e) => schalterSetzen({ versand: e.target.value }));
 $('#pause').addEventListener('change', (e) => schalterSetzen({ pause_bis: e.target.value || null }));

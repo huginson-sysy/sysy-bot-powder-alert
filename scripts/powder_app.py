@@ -43,7 +43,8 @@ def schalter():
 
 
 def gebiete_alle():
-    return [{"id": g["id"], "name": g["name"], "lwd": g.get("lwd")} for g in lade(CFG / "skigebiete.json", {}).get("gebiete", [])]
+    return [{"id": g["id"], "name": g["name"], "lwd": g.get("lwd"), "betrieb": g.get("betrieb"), "gletscher": bool(g.get("gletscher")),
+             "fahrzeit_min": g.get("fahrzeit_min")} for g in lade(CFG / "skigebiete.json", {}).get("gebiete", [])]
 
 
 def aktive_alarme():
